@@ -644,7 +644,7 @@ impl eframe::App for WebShell {
                 }
             });
         }
-        self.bridge.drain(&mut self.app, ui.ctx(), &self.inbox);
+        self.bridge.drain(&mut self.app, ui.ctx(), &self.inbox, &self.place_inbox);
         self.app.ui_frame(ui, frame);
         self.save_presets(ui.ctx());
     }
