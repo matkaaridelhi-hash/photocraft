@@ -254,7 +254,7 @@ fn export_single_layer(app: &PhotocraftApp, request_id: Option<String>, layer_id
         });
     };
 
-    let mut temp_doc = active.doc.clone();
+    let mut temp_doc = active.doc.as_ref().clone();
     let mut found = false;
     for layer in temp_doc.layers.iter_mut() {
         let is_target = layer.id.0.to_string() == layer_id || layer.name == layer_id;
