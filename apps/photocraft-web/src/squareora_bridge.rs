@@ -41,7 +41,7 @@ pub(crate) struct Bridge {
 
 impl Bridge {
     /// Attach the same-origin `message` listener and notify the parent frame that we are ready.
-    pub(crate) fn listen() -> Self {
+    pub(crate) fn listen(ctx: egui::Context) -> Self {
         let bridge = Self::default();
         let Some(window) = web_sys::window() else {
             return bridge;
@@ -77,11 +77,14 @@ impl Bridge {
                             command_id: command_id.to_string(),
                             params,
                         });
+                        // Wake eframe/egui immediately even when the cursor is over the parent AI rail.
+                        ctx.request_repaint();
                     }
                 }
                 Some("photocraft:get_layers") => {
                     let mut guard = queue.lock().unwrap_or_else(PoisonError::into_inner);
                     guard.push(BridgeRequest::GetLayers { request_id });
+                    ctx.request_repaint();
                 }
                 _ => {}
             }

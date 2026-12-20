@@ -136,7 +136,7 @@ pub fn start() {
                     }
                     let unsaved = Arc::new(AtomicBool::new(false));
                     guard_unload(unsaved.clone());
-                    let bridge = crate::squareora_bridge::Bridge::listen();
+                    let bridge = crate::squareora_bridge::Bridge::listen(cc.egui_ctx.clone());
                     Ok(Box::new(WebShell {
                         pasted,
                         app,
