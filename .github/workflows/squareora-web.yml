@@ -48,6 +48,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: squareora-photo-studio-web
-          path: dist/photocraft-web-*.zip
+          path: dist/release/photocraft-web-*.zip
           if-no-files-found: error
           retention-days: 30
