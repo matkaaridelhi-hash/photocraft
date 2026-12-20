@@ -5,6 +5,7 @@
 //! - `photocraft:command`: `{ protocol, type, requestId?, commandId, params? }`
 //! - `photocraft:get_layers`: `{ protocol, type, requestId? }`
 //! - `photocraft:export_active`: `{ protocol, type, requestId? }`
+//! - `photocraft:export_layer`: `{ protocol, type, requestId?, layerId }`
 //! - `photocraft:place_image`: `{ protocol, type, requestId?, filename?, dataUrl }`
 //!
 //! Outgoing (editor -> parent):
@@ -37,6 +38,10 @@ enum BridgeRequest {
     },
     ExportActive {
         request_id: Option<String>,
+    },
+    ExportLayer {
+        request_id: Option<String>,
+        layer_id: String,
     },
     PlaceImage {
         request_id: Option<String>,
@@ -101,6 +106,16 @@ impl Bridge {
                     let mut guard = queue.lock().unwrap_or_else(PoisonError::into_inner);
                     guard.push(BridgeRequest::ExportActive { request_id });
                     ctx.request_repaint();
+                }
+                Some("photocraft:export_layer") => {
+                    if let Some(layer_id) = msg.get("layerId").and_then(Value::as_str) {
+                        let mut guard = queue.lock().unwrap_or_else(PoisonError::into_inner);
+                        guard.push(BridgeRequest::ExportLayer {
+                            request_id,
+                            layer_id: layer_id.to_string(),
+                        });
+                        ctx.request_repaint();
+                    }
                 }
                 Some("photocraft:place_image") => {
                     if let Some(data_url) = msg.get("dataUrl").and_then(Value::as_str) {
@@ -179,6 +194,10 @@ impl Bridge {
                     let payload = export_active_canvas(app, request_id);
                     post_to_parent(&payload);
                 }
+                BridgeRequest::ExportLayer { request_id, layer_id } => {
+                    let payload = export_single_layer(app, request_id, &layer_id);
+                    post_to_parent(&payload);
+                }
                 BridgeRequest::PlaceImage { request_id, filename, data_url } => {
                     let payload = place_image_on_canvas(app, inbox, place_inbox, request_id, filename, &data_url);
                     post_to_parent(&payload);
@@ -212,6 +231,62 @@ fn export_active_canvas(app: &PhotocraftApp, request_id: Option<String>) -> Valu
                 "dataUrl": format!("data:image/png;base64,{b64}"),
                 "width": active.doc.size.width,
                 "height": active.doc.size.height
+            })
+        }
+        Err(err) => json!({
+            "protocol": PROTOCOL,
+            "type": "photocraft:canvas_export",
+            "requestId": request_id,
+            "ok": false,
+            "error": err.to_string()
+        }),
+    }
+}
+
+fn export_single_layer(app: &PhotocraftApp, request_id: Option<String>, layer_id: &str) -> Value {
+    let Some(active) = app.session.active() else {
+        return json!({
+            "protocol": PROTOCOL,
+            "type": "photocraft:canvas_export",
+            "requestId": request_id,
+            "ok": false,
+            "error": "No document is open on the canvas."
+        });
+    };
+
+    let mut temp_doc = active.doc.clone();
+    let mut found = false;
+    for layer in temp_doc.layers.iter_mut() {
+        let is_target = layer.id.0.to_string() == layer_id || layer.name == layer_id;
+        layer.visible = is_target;
+        if is_target {
+            found = true;
+        }
+    }
+
+    if !found {
+        return json!({
+            "protocol": PROTOCOL,
+            "type": "photocraft:canvas_export",
+            "requestId": request_id,
+            "ok": false,
+            "error": format!("Layer '{layer_id}' not found on the active canvas.")
+        });
+    }
+
+    let opts = photocraft_io::ExportOptions::default();
+    match photocraft_io::export(&temp_doc, "layer.png", &opts) {
+        Ok(result) => {
+            let b64 = encode_base64(&result.bytes);
+            json!({
+                "protocol": PROTOCOL,
+                "type": "photocraft:canvas_export",
+                "requestId": request_id,
+                "ok": true,
+                "layerId": layer_id,
+                "dataUrl": format!("data:image/png;base64,{b64}"),
+                "width": temp_doc.size.width,
+                "height": temp_doc.size.height
             })
         }
         Err(err) => json!({
