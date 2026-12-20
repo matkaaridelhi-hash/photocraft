@@ -81,20 +81,16 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
 
 /// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents, then
 /// Learn.
-fn links() -> [StartLink; 2] {
+fn links() -> [StartLink; 1] {
     [
         StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(true),
-        StartLink::url(tl!("Learn"), Some(IconId::new("sparkles")), crate::links::TUTORIALS),
     ]
 }
 
-/// The community pages, at the bottom of the Home rail.
-fn footer_links() -> [StartLink; 3] {
+/// The footer link at the bottom of the Home rail.
+fn footer_links() -> [StartLink; 1] {
     [
-        StartLink::url(tl!("Website"), Some(IconId::new("link")), crate::links::APP_PAGE),
-        // A speech bubble and a chain link, as the rail showed before the framework move (#15449).
-        StartLink::url(tl!("Discord"), Some(IconId::new("note")), crate::links::DISCORD),
-        StartLink::url(tl!("GitHub"), Some(IconId::new("link_layers")), crate::links::GITHUB),
+        StartLink::url(tl!("Squareora"), Some(IconId::new("link")), crate::links::APP_PAGE),
     ]
 }
 

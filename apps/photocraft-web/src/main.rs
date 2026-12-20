@@ -34,6 +34,9 @@ mod preset_bridge;
 mod indexed_presets;
 
 #[cfg(target_arch = "wasm32")]
+mod squareora_bridge;
+
+#[cfg(target_arch = "wasm32")]
 mod web;
 
 #[cfg(any(target_arch = "wasm32", test))]

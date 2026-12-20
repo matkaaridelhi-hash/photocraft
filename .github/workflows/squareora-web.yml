@@ -1,0 +1,53 @@
+name: Squareora Photo Studio Web Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: squareora-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-web:
+    name: Build Squareora WASM bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TRUNK_VERSION: 0.21.14
+      PHOTOCRAFT_WEB_WASM_OPT_CONVERGE: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain & wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Install trunk
+        run: |
+          curl -sSL "https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VERSION}/trunk-x86_64-unknown-linux-gnu.tar.gz" | tar -xz -C /usr/local/bin
+          trunk --version
+
+      - name: Build and package web bundle
+        run: packaging/web/package.sh
+
+      - name: Upload Squareora Photo Studio web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: squareora-photo-studio-web
+          path: dist/photocraft-web-*.zip
+          if-no-files-found: error
+          retention-days: 30

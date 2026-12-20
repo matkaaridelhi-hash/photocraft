@@ -136,6 +136,7 @@ pub fn start() {
                     }
                     let unsaved = Arc::new(AtomicBool::new(false));
                     guard_unload(unsaved.clone());
+                    let bridge = crate::squareora_bridge::Bridge::listen();
                     Ok(Box::new(WebShell {
                         pasted,
                         app,
@@ -150,6 +151,7 @@ pub fn start() {
                         actions_revision,
                         prefs_revision: None,
                         find_bindings,
+                        bridge,
                     }))
                 }),
             )
@@ -454,6 +456,8 @@ struct WebShell {
     find_bindings: Rc<Cell<FindBindings>>,
     /// The interface language whose served script font was last asked for.
     ui_language: &'static str,
+    /// Same-origin postMessage bridge for Squareora AI Layer Chat.
+    bridge: crate::squareora_bridge::Bridge,
 }
 
 impl WebShell {
@@ -640,6 +644,7 @@ impl eframe::App for WebShell {
                 }
             });
         }
+        self.bridge.drain(&mut self.app, ui.ctx(), &self.inbox);
         self.app.ui_frame(ui, frame);
         self.save_presets(ui.ctx());
     }

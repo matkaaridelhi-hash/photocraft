@@ -6,10 +6,10 @@ use serde_json::{Value, json};
 
 use crate::PhotocraftApp;
 
-pub const DISCORD: &str = "https://discord.gg/artcraft";
-pub const ARTCRAFT_WEBSITE: &str = "https://getartcraft.com";
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/photocraft";
-pub const TUTORIALS: &str = "https://getartcraft.com/tutorials";
+pub const DISCORD: &str = "https://app.squareora.com";
+pub const ARTCRAFT_WEBSITE: &str = "https://app.squareora.com";
+pub const APP_PAGE: &str = "https://app.squareora.com";
+pub const TUTORIALS: &str = "https://app.squareora.com";
 pub const GITHUB: &str = "https://github.com/storytold/photocraft";
 pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
 /// The user guide page about painting on a Smart Object (`docs/user/guides/paint-on-a-smart-object.md`), which the
